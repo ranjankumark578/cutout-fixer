@@ -1,0 +1,19 @@
+name: fix-cutout
+on:
+  workflow_dispatch:
+    inputs:
+      cutout:     { description: "Cutout PNG (with blue circles)",    default: "inputs/cutout.png" }
+      original:   { description: "Original photo",                    default: "inputs/original.jpg" }
+      screenshot: { description: "Screenshot with new blue circles",   default: "inputs/screenshot.jpg" }
+      out:        { description: "Output file name",                   default: "outputs/fixed_v2.png" }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python fix_cutout.py --cutout "${{ inputs.cutout }}" --original "${{ inputs.original }}" --screenshot "${{ inputs.screenshot }}" --out "${{ inputs.out }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: fixed-png, path: "${{ inputs.out }}" }
